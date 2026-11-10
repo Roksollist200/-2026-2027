@@ -1,5 +1,7 @@
 package org.example;
 
+import java.util.logging.XMLFormatter;
+
 public class EigenValues {
 
     /* a-lambda     b
@@ -24,16 +26,19 @@ public class EigenValues {
             System.out.println("lambda1 " + lambda1);
             System.out.printf("lambda2 " + lambda2);
             System.out.println("\nИнтерпретация " + classifyReal(lambda1, lambda2));
-
+            EigenVectors eigenVectors = new EigenVectors();
+            eigenVectors.calculateEigenValues(a,b,c,d,lambda1,lambda2);
         } else {
             double real = -B / (2 * A);
             double imag = Math.sqrt(-discriminant) / (2 * A);
 
             // Используем printf для красивого вывода (5 знаков после запятой)
             System.out.printf("lambda1 = %.5f + %.5fi%n", real, imag);
-            System.out.printf("lambda2 = %.5f - %.5fi%n", real, imag); // Здесь МИНУС!
+            System.out.printf("lambda2 = %.5f - %.5fi%n", real, imag);
 
             System.out.println("\nИнтерпретация: " + classifyComplex(real));
+            System.out.println("  (Собственные векторы комплексные, на графике не отображаются)");
+
         }
     }
 
@@ -57,19 +62,19 @@ public class EigenValues {
     private String classifyReal(double lambda1, double lambda2) {
         if (lambda1 * lambda2 < 0) {
             return "Седло (неустойчиво). lambda1 и lambda2 имеют противоположные знаки";
-        } else if (lambda1 * lambda2 > 0) {
-            if (Math.abs(lambda1) < Math.abs(lambda2)) {
-                return "Устойчивый узел |lambda1| < |lambda2| (касание оси ординат)";
-            } else {
-                return "Устойчивый узел |lambda1| > |lambda2| (касание оси абсцисс)";
-            }
-        } else if (lambda1 > 0 && lambda2 > 0) {
-            if (Math.abs(lambda1) < Math.abs(lambda2)) {
-                return "Неустойчивый узел |lambda1| < |lambda2|";
-            } else {
-                return "Неустойчивый узел |lambda1| > |lambda2|";
+        } //  на узел (один знак)
+        else if (lambda1 * lambda2 > 0) {
+            if (lambda1 < 0 && lambda2 < 0) {
+                if (Math.abs(lambda1) < Math.abs(lambda2)) {
+                    return "Устойчивый узел |lambda1| < |lambda2| касание оси ординат";
+                } else {
+                    return "Устойчивый узел |lambda1| > |lambda2| касание оси абсцисс";
+                }
+            } else if (lambda1 > 0 && lambda2 > 0) {
+                return "Неустойчивый узел (оба корня положительные)";
             }
         }
+
         return "Вырожденный случай (один из корней равен нулю)";
     }
 
@@ -94,6 +99,7 @@ public class EigenValues {
         double d = -pp.getGamma();
         printMatrixJacoby(a, b, c, d);
         calculateDeterminant(a, b, c, d);
+
     }
 
     /*
@@ -116,24 +122,39 @@ public class EigenValues {
     }
 
     public void analizeZoneThird(PatientParameters pp) {
+
         System.out.println("\nСкушал тортик и три пончика");
-        SingularPoints sp = SingularPoints.find(pp);
-        if (sp.G < pp.getGCritical()) {
-            System.out.printf("Точка равновесия G* = %.4f < Gcr = %.2f%n", sp.G, pp.getGCritical());
-            System.out.println("Равновесие в Зоне 3 не существует при данных параметрах (система остается в норме).");
-            return;
-        }
+
+        // Находим формальное равновесие третьей зоны
+        SingularPoints sp = SingularPoints.findZoneThird(pp);
+
         double I_sing = sp.I;
         double G_sing = sp.G;
 
+        System.out.printf(
+                "Формальная точка равновесия: I* = %.5f, G* = %.5f%n",
+                I_sing, G_sing
+        );
+
+        // Проверяем принадлежность равновесия третьей зоне
+        if (G_sing < pp.getGCritical()) {
+            System.out.println(
+                    "Равновесие находится вне Зоны 3!"
+            );
+        } else {
+            System.out.println(
+                    "Равновесие принадлежит Зоне 3."
+            );
+        }
         double a = -pp.getBetta() * G_sing;
         double b = pp.getAlpha() - pp.getBetta() * I_sing;
         double c = -pp.getSigma() * G_sing;
         double d = -pp.getSigma() * I_sing - pp.getMu();
-
+        printMatrixJacoby(a, b, c, d);
         System.out.printf("\nТочка равновесия (I*, G*): (%.4f, %.4f)%n", I_sing, G_sing);
         calculateDeterminant(a, b, c, d);
     }
+
 }
 
 

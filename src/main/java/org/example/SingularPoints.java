@@ -19,12 +19,26 @@ public class SingularPoints {
 
         // Если G* >= Gcr (10), то равновесие в Зоне 3
         if (G_sing >= pp.getGCritical()) {
-            double I_sing = (pp.getAlpha() * (G_sing - pp.getG0())) / pp.getBetta() * G_sing;
+            double I_sing = (pp.getAlpha() * (G_sing - pp.getG0())) / (pp.getBetta() * G_sing);
             return new SingularPoints(I_sing, G_sing);
         }
         return new SingularPoints(0.0, pp.getG0());
     }
 
+    public static SingularPoints findZoneThird(PatientParameters pp) {
+
+        double k = pp.getAlpha() * pp.getSigma() / pp.getBetta();
+
+        double G_sing =
+                (k * pp.getG0() + pp.getMu() * pp.getGCritical())
+                        / (k + pp.getMu());
+
+        double I_sing =
+                (pp.getAlpha() * (G_sing - pp.getG0()))
+                        / (pp.getBetta() * G_sing);
+
+        return new SingularPoints(I_sing, G_sing);
+    }
     @Override
     public String toString() {
         return String.format("I* = %.5f, G* = %.5f", I, G);
