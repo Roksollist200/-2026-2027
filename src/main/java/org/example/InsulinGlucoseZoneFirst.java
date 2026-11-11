@@ -1,12 +1,12 @@
 package org.example;
 
-public class InsulinGlucoseZoneFirst {
+public class InsulinGlucoseZoneFirst implements GlucoseZone {
     /* Случай когда человек ничего не ел и инсулин равен 0 G<5.5;
     Система уравнений имеет вид:
     * dI/dt = betta*I*G
     *dG/dt = gamma(G0-G)-sigma*I*G +S
     */
-    public double dI_dt(double I, double G, double S, PatientParameters pp){
+    public double dI_dt(double I, double G, PatientParameters pp){
         return -pp.getBetta() * I * G ;
     }
 

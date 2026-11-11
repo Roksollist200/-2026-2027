@@ -1,6 +1,6 @@
 package org.example;
 
-public class InsulinGlucoseZoneThird {
+public class InsulinGlucoseZoneThird implements GlucoseZone {
     /*критический уровень глюкозы G>=10
     Система уравнений имеет вид:
     * dI/dt = alpha * (G - G0) - beta * I * G
@@ -8,7 +8,7 @@ public class InsulinGlucoseZoneThird {
 
     */
 
-    public double dI_dt(double I, double G, double S, PatientParameters pp) {
+    public double dI_dt(double I, double G,PatientParameters pp) {
         return pp.getAlpha()*(G-pp.getG0()) - pp.getBetta() * I *G;
     }
 
